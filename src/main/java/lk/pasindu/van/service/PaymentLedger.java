@@ -3,11 +3,8 @@ package lk.pasindu.van.service;
 import lk.pasindu.van.exception.DuplicateReceiptFoundException;
 import lk.pasindu.van.model.Payment;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.YearMonth;
+import java.util.*;
 
 public class PaymentLedger {
     private final Map<Integer, List<Payment>> paymentsByChild = new HashMap<>();
@@ -52,5 +49,28 @@ public class PaymentLedger {
         return cards.stream()
                 .sorted(Comparator.comparing(Payment::date))
                 .toList();
+    }
+
+    public int balanceFor(int childId, YearMonth month) {
+        if (childId <= 0) {
+            throw new IllegalArgumentException("Child id must be greater than 0");
+        }
+
+        if (month == null) {
+            throw new IllegalArgumentException("Month cannot be null");
+        }
+
+        List<Payment> cards = paymentsByChild.get(childId);
+        if (cards == null) {
+            return 0;
+        }
+
+        int total = 0;
+        for (Payment payment : cards) {
+            if (month.equals(payment.month())) {
+                total += payment.amountRs();
+            }
+        }
+        return total;
     }
 }
